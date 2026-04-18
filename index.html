@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>顾东升 | AI 产品与应用实践</title>
+<style>
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #f3efe7;
+  --bg-soft: #ece5d8;
+  --surface: rgba(255, 252, 247, 0.84);
+  --surface-strong: #fffdf9;
+  --surface-dark: #16324a;
+  --surface-dark-2: #0f2437;
+  --text: #14212b;
+  --text-soft: #4e5d6b;
+  --text-muted: #7f8b96;
+  --line: rgba(20, 33, 43, 0.1);
+  --line-strong: rgba(20, 33, 43, 0.18);
+  --accent: #c56b3d;
+  --accent-2: #25747b;
+  --accent-3: #3b4f78;
+  --accent-wash: rgba(197, 107, 61, 0.12);
+  --shadow-sm: 0 10px 30px rgba(26, 31, 35, 0.05);
+  --shadow-lg: 0 30px 80px rgba(26, 31, 35, 0.12);
+  --radius-sm: 16px;
+  --radius-md: 24px;
+  --radius-lg: 36px;
+  --max-width: 1180px;
+  --nav-height: 72px;
+  --transition: 220ms ease;
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+  --font-sans: "Avenir Next", "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "Fira Code", monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: var(--font-sans);
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(37, 116, 123, 0.12), transparent 28%),
+    radial-gradient(circle at 90% 18%, rgba(197, 107, 61, 0.16), transparent 24%),
+    linear-gradient(180deg, #f7f3ec 0%, #efe7d9 100%);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+}
+
+img,
+svg {
+  display: block;
+}
+
+.page-shell {
+  position: relative;
+  overflow: clip;
+}
+
+.page-shell::before,
+.page-shell::after {
+  content: "";
+  position: fixed;
+  inset: auto;
+  width: 36rem;
+  height: 36rem;
+  pointer-events: none;
+  z-index: -1;
+  filter: blur(40px);
+  opacity: 0.28;
+}
+
+.page-shell::before {
+  top: -12rem;
+  left: -10rem;
+  background: radial-gradient(circle, rgba(37, 116, 123, 0.35), transparent 64%);
+}
+
+.page-shell::after {
+  right: -8rem;
+  bottom: 4rem;
+  background: radial-gradient(circle, rgba(197, 107, 61, 0.28), transparent 66%);
+}
+
+.container {
+  width: min(var(--max-width), calc(100% - 2.4rem));
+  margin: 0 auto;
+}
+
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: blur(18px) saturate(140%);
+  background: rgba(247, 243, 236, 0.72);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--transition), background var(--transition);
+}
+
+.site-nav.scrolled {
+  border-bottom-color: var(--line);
+  background: rgba(247, 243, 236, 0.88);
+}
+
+.nav-inner {
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.brand-mark {
+  width: 2.2rem;
+  height: 2.2rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), #df9e6c);
+  box-shadow: 0 10px 24px rgba(197, 107, 61, 0.24);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.06rem;
+}
+
+.brand-name {
+  font-size: 0.96rem;
+}
+
+.brand-role {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-links a {
+  position: relative;
+  font-size: 0.92rem;
+  color: var(--text-soft);
+}
+
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -0.25rem;
+  width: 100%;
+  height: 1px;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: currentColor;
+  transition: transform var(--transition);
+}
+
+.nav-links a:hover::after,
+.nav-links a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.nav-toggle {
+  display: none;
+  padding: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.nav-toggle span {
+  display: block;
+  width: 1.3rem;
+  height: 2px;
+  margin: 0.28rem 0;
+  background: currentColor;
+}
+
+.hero {
+  padding: 4.5rem 0 2rem;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  gap: 2rem;
+  align-items: stretch;
+}
+
+.hero-copy,
+.hero-panel {
+  position: relative;
+  min-height: 100%;
+}
+
+.hero-copy {
+  padding: 2rem 0 1rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.4rem 0.75rem;
+  margin-bottom: 1.2rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: var(--accent-2);
+  background: rgba(37, 116, 123, 0.09);
+  border: 1px solid rgba(37, 116, 123, 0.12);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent-2);
+}
+
+.hero-title {
+  margin: 0;
+  max-width: 10ch;
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, 10vw, 6.4rem);
+  line-height: 0.94;
+  letter-spacing: -0.06em;
+}
+
+.hero-subtitle {
+  margin: 1.1rem 0 1rem;
+  font-size: clamp(1.02rem, 2vw, 1.28rem);
+  color: var(--text-soft);
+}
+
+.hero-desc {
+  max-width: 41rem;
+  margin: 0 0 1.8rem;
+  font-size: 1.03rem;
+  color: var(--text-soft);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  margin-bottom: 2.4rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.95rem 1.45rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  transition: transform var(--transition), box-shadow var(--transition), background var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.btn:hover,
+.btn:focus-visible {
+  transform: translateY(-2px);
+}
+
+.btn-primary {
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), #df9560);
+  box-shadow: 0 16px 40px rgba(197, 107, 61, 0.24);
+}
+
+.btn-secondary {
+  color: var(--text);
+  border-color: var(--line-strong);
+  background: rgba(255, 252, 247, 0.66);
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus-visible {
+  background: var(--surface-strong);
+}
+
+.hero-signals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.signal-card {
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 252, 247, 0.62);
+  border: 1px solid rgba(20, 33, 43, 0.08);
+  box-shadow: var(--shadow-sm);
+}
+
+.signal-value {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.signal-label {
+  margin-top: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
+.hero-panel {
+  padding: 1.25rem;
+}
+
+.hero-frame {
+  position: relative;
+  height: 100%;
+  min-height: 36rem;
+  padding: 1.4rem;
+  border-radius: var(--radius-lg);
+  color: #f9f5ed;
+  background:
+    radial-gradient(circle at top right, rgba(197, 107, 61, 0.35), transparent 28%),
+    linear-gradient(160deg, var(--surface-dark) 0%, var(--surface-dark-2) 100%);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.hero-frame::before {
+  content: "";
+  position: absolute;
+  inset: 1rem;
+  border-radius: calc(var(--radius-lg) - 0.65rem);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.frame-topbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.frame-dots {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.frame-dots span {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+.frame-status {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.frame-stack {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+}
+
+.panel-card {
+  position: relative;
+  padding: 1.15rem 1.1rem;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.panel-card h3,
+.panel-card h4,
+.panel-card p {
+  margin: 0;
+}
+
+.panel-label {
+  margin-bottom: 0.6rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.panel-featured h3 {
+  max-width: 12ch;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.panel-featured p {
+  margin-top: 0.85rem;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.96rem;
+}
+
+.mini-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.mini-metric strong {
+  display: block;
+  font-size: 1.5rem;
+  font-family: var(--font-display);
+  letter-spacing: -0.04em;
+}
+
+.mini-metric span {
+  display: block;
+  margin-top: 0.2rem;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 0.82rem;
+}
+
+.capability-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.capability-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.capability-item span {
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 0.92rem;
+}
+
+.capability-item em {
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.54);
+  font-size: 0.8rem;
+}
+
+.section {
+  padding: 5.4rem 0;
+}
+
+.section-head {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 2.4rem;
+}
+
+.section-kicker {
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-2);
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+}
+
+.section-desc {
+  max-width: 42rem;
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 1rem;
+}
+
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 1.5rem;
+}
+
+.story-intro,
+.story-grid {
+  min-width: 0;
+}
+
+.story-intro {
+  padding: 2rem;
+  border-radius: var(--radius-md);
+  background: rgba(255, 252, 247, 0.68);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.story-intro h3 {
+  margin: 0 0 1rem;
+  font-size: 1.4rem;
+}
+
+.story-intro p {
+  margin: 0 0 1rem;
+  color: var(--text-soft);
+}
+
+.story-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.story-tags span {
+  padding: 0.5rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+}
+
+.story-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.story-card {
+  padding: 1.4rem;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 252, 247, 0.72);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.story-card strong {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 1.04rem;
+}
+
+.story-card p {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-soft);
+}
+
+.projects-wrap {
+  padding: 2rem;
+  border-radius: calc(var(--radius-lg) + 0.2rem);
+  background: linear-gradient(180deg, rgba(255, 252, 247, 0.86), rgba(250, 246, 240, 0.72));
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.project-card {
+  display: grid;
+  gap: 1rem;
+  padding: 1.4rem;
+  border-radius: 26px;
+  background: var(--surface-strong);
+  border: 1px solid rgba(20, 33, 43, 0.08);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(37, 116, 123, 0.24);
+  box-shadow: var(--shadow-lg);
+}
+
+.project-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.project-index {
+  width: 2.6rem;
+  height: 2.6rem;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--accent-2);
+  background: rgba(37, 116, 123, 0.08);
+}
+
+.project-kind {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.project-card h3 {
+  margin: 0.3rem 0 0;
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.project-card p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.project-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.project-metrics span,
+.project-tags span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.42rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+}
+
+.project-metrics span {
+  background: rgba(197, 107, 61, 0.1);
+  color: #9e512b;
+}
+
+.project-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.project-tags span {
+  background: rgba(20, 33, 43, 0.05);
+  color: var(--text-soft);
+}
+
+.project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.9rem;
+  color: var(--accent-2);
+}
+
+.skills-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 1.25rem;
+}
+
+.skills-summary,
+.skills-board {
+  border-radius: var(--radius-md);
+  background: rgba(255, 252, 247, 0.74);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.skills-summary {
+  padding: 2rem;
+}
+
+.skills-summary p {
+  margin: 0 0 1rem;
+  color: var(--text-soft);
+}
+
+.skill-notes {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.skill-note {
+  padding: 1rem;
+  border-radius: 18px;
+  background: var(--surface-strong);
+  border: 1px solid rgba(20, 33, 43, 0.08);
+}
+
+.skill-note strong {
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.skill-note span {
+  color: var(--text-soft);
+  font-size: 0.92rem;
+}
+
+.skills-board {
+  padding: 1.4rem;
+}
+
+.skill-group {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.skill-group:last-child {
+  border-bottom: 0;
+}
+
+.skill-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.skill-head h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.skill-head span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.skill-items {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.skill-item {
+  display: grid;
+  grid-template-columns: minmax(5.8rem, 7rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.skill-name {
+  font-size: 0.9rem;
+  color: var(--text-soft);
+}
+
+.skill-track {
+  position: relative;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: rgba(20, 33, 43, 0.08);
+  overflow: hidden;
+}
+
+.skill-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-2), #54abb1);
+  transition: width 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.skill-item strong {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.timeline-shell {
+  display: grid;
+  gap: 1rem;
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: minmax(7rem, 8rem) minmax(0, 1fr);
+  gap: 1.2rem;
+  padding: 1.4rem 1.5rem;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 252, 247, 0.76);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+.timeline-date {
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+  color: var(--accent-2);
+}
+
+.timeline-body h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.08rem;
+}
+
+.timeline-body p {
+  margin: 0;
+  color: var(--text-soft);
+}
+
+.contact-shell {
+  position: relative;
+  padding: 2.2rem;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  color: #f7f1e6;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(197, 107, 61, 0.26), transparent 30%),
+    radial-gradient(circle at 100% 100%, rgba(37, 116, 123, 0.26), transparent 28%),
+    linear-gradient(145deg, #143049 0%, #0e2233 100%);
+  box-shadow: var(--shadow-lg);
+}
+
+.contact-shell::before {
+  content: "";
+  position: absolute;
+  inset: 1rem;
+  border-radius: calc(var(--radius-lg) - 0.8rem);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.contact-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 1rem;
+}
+
+.contact-copy h2 {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  letter-spacing: -0.05em;
+  line-height: 0.96;
+}
+
+.contact-copy p {
+  max-width: 32rem;
+  margin: 0 0 1.2rem;
+  color: rgba(247, 241, 230, 0.72);
+}
+
+.availability {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(247, 241, 230, 0.8);
+  font-size: 0.8rem;
+}
+
+.availability::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #79d9c9;
+}
+
+.contact-cards {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.contact-card {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1rem 1rem 1.05rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform var(--transition), background var(--transition);
+}
+
+.contact-card:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.contact-icon {
+  width: 3rem;
+  height: 3rem;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 1rem;
+}
+
+.contact-meta {
+  min-width: 0;
+}
+
+.contact-meta strong,
+.contact-meta span {
+  display: block;
+}
+
+.contact-meta strong {
+  font-size: 0.8rem;
+  color: rgba(247, 241, 230, 0.54);
+  font-weight: 500;
+}
+
+.contact-meta span {
+  margin-top: 0.14rem;
+  color: #fff8ee;
+  word-break: break-all;
+}
+
+.contact-arrow {
+  color: rgba(247, 241, 230, 0.56);
+}
+
+.contact-cta {
+  margin-top: 1.4rem;
+}
+
+.contact-cta .btn-secondary {
+  color: #fff8ee;
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.contact-cta .btn-secondary:hover,
+.contact-cta .btn-secondary:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.footer {
+  padding: 1.8rem 0 3rem;
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 700ms ease, transform 700ms ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 980px) {
+  .hero-grid,
+  .story,
+  .skills-layout,
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .projects-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-title {
+    max-width: none;
+  }
+
+  .hero-frame {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .nav-toggle {
+    display: block;
+  }
+
+  .nav-links {
+    position: absolute;
+    top: calc(100% + 1px);
+    right: 0;
+    left: 0;
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1rem 1.2rem 1.3rem;
+    background: rgba(247, 243, 236, 0.96);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nav-links.is-open {
+    display: flex;
+  }
+
+  .hero {
+    padding-top: 2.5rem;
+  }
+
+  .hero-signals,
+  .story-grid,
+  .mini-metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline-item,
+  .skill-item {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-card {
+    grid-template-columns: 3rem minmax(0, 1fr);
+  }
+
+  .contact-arrow {
+    display: none;
+  }
+
+  .section {
+    padding: 4.2rem 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .container {
+    width: min(var(--max-width), calc(100% - 1.4rem));
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn {
+    width: 100%;
+  }
+
+  .projects-wrap,
+  .contact-shell,
+  .skills-summary,
+  .skills-board,
+  .story-intro,
+  .timeline-item {
+    padding-left: 1.15rem;
+    padding-right: 1.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<div class="page-shell">
+  <nav class="site-nav" id="siteNav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="回到页面顶部">
+        <span class="brand-mark">D</span>
+        <span class="brand-text">
+          <span class="brand-name">顾东升</span>
+          <span class="brand-role">AI 产品与应用实践</span>
+        </span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="打开导航菜单" aria-expanded="false" aria-controls="navLinks">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#about">关于</a></li>
+        <li><a href="#projects">项目</a></li>
+        <li><a href="#skills">能力</a></li>
+        <li><a href="#timeline">经历</a></li>
+        <li><a href="#contact">联系</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow reveal">从业务问题出发，交付真正可用的 AI 方案</div>
+          <h1 class="hero-title reveal">顾东升</h1>
+          <p class="hero-subtitle reveal">AI 应用探索者 / 产品与技术实践者</p>
+          <p class="hero-desc reveal">
+            我关注 AI 在真实业务里的落地方式，擅长把模糊需求拆成可验证路径，再把模型能力、产品设计和工程实现拼成一套能持续迭代的工作系统。相比“展示技术”，我更在意结果是否真的改变了效率、流程和体验。
+          </p>
+          <div class="hero-actions reveal">
+            <a class="btn btn-primary" href="#projects">查看项目</a>
+            <a class="btn btn-secondary" href="#contact">联系我</a>
+          </div>
+          <div class="hero-signals reveal">
+            <div class="signal-card">
+              <div class="signal-value">4+</div>
+              <div class="signal-label">核心 AI 项目推进中</div>
+            </div>
+            <div class="signal-card">
+              <div class="signal-value">0→1</div>
+              <div class="signal-label">从想法到原型再到落地</div>
+            </div>
+            <div class="signal-card">
+              <div class="signal-value">业务化</div>
+              <div class="signal-label">更关注可用性而非演示感</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-panel reveal">
+          <div class="hero-frame">
+            <div class="frame-topbar">
+              <div class="frame-dots" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+              <div class="frame-status">Workboard / 2026</div>
+            </div>
+            <div class="frame-stack">
+              <div class="panel-card panel-featured">
+                <div class="panel-label">Current Focus</div>
+                <h3>把模型能力变成稳定可复用的业务资产</h3>
+                <p>围绕运营、内容、数据和效率场景，持续推进 Agent、Skill、流程编排与自动化工具的系统化落地。</p>
+              </div>
+              <div class="mini-metrics">
+                <div class="panel-card mini-metric">
+                  <strong>Agent</strong>
+                  <span>把复杂流程拆成可执行节点</span>
+                </div>
+                <div class="panel-card mini-metric">
+                  <strong>Data</strong>
+                  <span>把自然语言查询接到真实数据链路</span>
+                </div>
+              </div>
+              <div class="panel-card">
+                <div class="panel-label">Working Style</div>
+                <div class="capability-list">
+                  <div class="capability-item">
+                    <span>先验证需求，再扩展系统</span>
+                    <em>Pragmatic</em>
+                  </div>
+                  <div class="capability-item">
+                    <span>产品与技术一起推进</span>
+                    <em>Hybrid</em>
+                  </div>
+                  <div class="capability-item">
+                    <span>从试点走向可复制方法</span>
+                    <em>Scale</em>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">About</span>
+          <h2 class="section-title">不是单纯做页面，<br>而是持续构建自己的方法论。</h2>
+          <p class="section-desc">我希望个人主页不仅是“我做过什么”的陈列，也能传达我如何理解问题、如何做判断，以及为什么这些经验能在新的合作里继续发挥价值。</p>
+        </div>
+        <div class="story">
+          <div class="story-intro reveal">
+            <h3>我的工作方式</h3>
+            <p>偏好从真实场景切入，快速做出第一个可运行版本，再用业务反馈去修正文档、流程和系统边界。对我来说，技术不是孤立的亮点，而是服务于效率和协作的底层能力。</p>
+            <p>我习惯同时站在产品、工程和业务协同的交叉点上工作，这让很多需要反复沟通才能推动的事情，可以更快进入执行状态。</p>
+            <div class="story-tags">
+              <span>业务导向</span>
+              <span>快速验证</span>
+              <span>产品化思维</span>
+              <span>跨团队推进</span>
+            </div>
+          </div>
+          <div class="story-grid">
+            <article class="story-card reveal">
+              <strong>AI 应用构建</strong>
+              <p>聚焦 LLM、Agent、RAG 与自动化链路，把模型能力嵌进具体流程，而不是停留在 Demo 层。</p>
+            </article>
+            <article class="story-card reveal">
+              <strong>产品与工程并进</strong>
+              <p>既会从需求逻辑和用户路径设计方案，也会直接写代码、做原型、补流程细节，缩短协同链路。</p>
+            </article>
+            <article class="story-card reveal">
+              <strong>数据视角</strong>
+              <p>关注数据口径、治理方式和分析闭环，避免“模型表现不错但业务无法复用”的空转局面。</p>
+            </article>
+            <article class="story-card reveal">
+              <strong>持续迭代</strong>
+              <p>倾向于先让系统跑起来，再逐步提高稳定性、抽象度和可复制性，把试点做成方法。</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">Selected Work</span>
+          <h2 class="section-title">项目不是“做过”，<br>而是“推动它发生”。</h2>
+          <p class="section-desc">下面这些项目覆盖了参数管理、数据问数、运营编排和内容自动化等方向。它们的共同点是：都试图让 AI 真正介入业务流程，而不是只做一个漂亮入口。</p>
+        </div>
+        <div class="projects-wrap reveal">
+          <div class="projects-grid">
+            <article class="project-card">
+              <div class="project-top">
+                <div>
+                  <div class="project-kind">运营效率 / 参数治理</div>
+                  <h3>核算智能参数管理系统</h3>
+                </div>
+                <div class="project-index">01</div>
+              </div>
+              <p>围绕运营参数的查询、校验与更新流程，构建基于 Agent + Skill 的智能参数管理能力，把高频、易错、链路长的人工处理过程压缩成更可控的系统动作。</p>
+              <div class="project-metrics">
+                <span>减少人工核对链路</span>
+                <span>分钟级处理体验</span>
+              </div>
+              <div class="project-tags">
+                <span>LLM Agent</span>
+                <span>Skill 编排</span>
+                <span>EWork</span>
+                <span>业务自动化</span>
+              </div>
+              <a class="project-link" href="#contact">可提供更多背景信息 →</a>
+            </article>
+
+            <article class="project-card">
+              <div class="project-top">
+                <div>
+                  <div class="project-kind">问数能力 / 数据治理</div>
+                  <h3>核算问数与数据治理平台</h3>
+                </div>
+                <div class="project-index">02</div>
+              </div>
+              <p>把自然语言问数能力和底层数据治理一起推进，既解决“业务人员能不能查”，也处理“数据资产是否可被稳定解释和复用”的长期问题。</p>
+              <div class="project-metrics">
+                <span>自然语言到结构化数据</span>
+                <span>数据口径逐步统一</span>
+              </div>
+              <div class="project-tags">
+                <span>NL2SQL</span>
+                <span>数据治理</span>
+                <span>Wind</span>
+                <span>金融数据</span>
+              </div>
+              <a class="project-link" href="#contact">可进一步交流方案设计 →</a>
+            </article>
+
+            <article class="project-card">
+              <div class="project-top">
+                <div>
+                  <div class="project-kind">系统能力 / 流程编排</div>
+                  <h3>AgentFlow 运营服务编排引擎</h3>
+                </div>
+                <div class="project-index">03</div>
+              </div>
+              <p>设计面向运营场景的 Agent 流程编排能力，把多系统调用、规则判断和任务协作串成一条可观测、可复用、可扩展的服务链路，为外呼、值班机器人等场景提供底座。</p>
+              <div class="project-metrics">
+                <span>多系统串联</span>
+                <span>支持场景快速复制</span>
+              </div>
+              <div class="project-tags">
+                <span>Agent 编排</span>
+                <span>微服务</span>
+                <span>流程自动化</span>
+                <span>运营系统</span>
+              </div>
+              <a class="project-link" href="#contact">欢迎讨论流程设计 →</a>
+            </article>
+
+            <article class="project-card">
+              <div class="project-top">
+                <div>
+                  <div class="project-kind">内容生产 / 自动化</div>
+                  <h3>公众号智能发文 Skill</h3>
+                </div>
+                <div class="project-index">04</div>
+              </div>
+              <p>围绕内容生产流程，把热点整理、素材收集、草稿生成和排版优化整合成一套可执行 Skill，帮助内容团队把时间花在判断与编辑，而不是机械性搬运。</p>
+              <div class="project-metrics">
+                <span>提升内容产出效率</span>
+                <span>形成半自动工作流</span>
+              </div>
+              <div class="project-tags">
+                <span>内容生成</span>
+                <span>Playwright</span>
+                <span>自动化</span>
+                <span>Workflow</span>
+              </div>
+              <a class="project-link" href="#contact">可交流内容自动化实践 →</a>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">Capabilities</span>
+          <h2 class="section-title">更重要的不是会哪些工具，<br>而是如何把它们组合起来。</h2>
+          <p class="section-desc">我的能力结构偏复合型，核心价值在于能把模型、工程、数据和产品组织成一条可执行路线，而不是停留在单点技能堆叠。</p>
+        </div>
+        <div class="skills-layout">
+          <aside class="skills-summary reveal">
+            <p>如果把工作拆开看，我的优势并不只是“会做原型”或者“懂一点模型”，而是在多种角色之间切换，并保证信息不断层。</p>
+            <div class="skill-notes">
+              <div class="skill-note">
+                <strong>AI 方案设计</strong>
+                <span>关注能力边界、提示词策略、工具调用方式，以及模型如何嵌入业务流程。</span>
+              </div>
+              <div class="skill-note">
+                <strong>工程落地</strong>
+                <span>能把试验性的想法变成可运行页面、服务或自动化脚本，缩短从想法到验证的距离。</span>
+              </div>
+              <div class="skill-note">
+                <strong>业务协同</strong>
+                <span>善于在需求、数据、流程和系统之间建立连接，让不同角色能更快进入共同语境。</span>
+              </div>
+            </div>
+          </aside>
+
+          <div class="skills-board reveal">
+            <section class="skill-group">
+              <div class="skill-head">
+                <h3>AI / 模型应用</h3>
+                <span>从能力评估到工作流设计</span>
+              </div>
+              <div class="skill-items">
+                <div class="skill-item">
+                  <span class="skill-name">LLM 应用</span>
+                  <div class="skill-track"><div class="skill-bar" data-width="92%"></div></div>
+                  <strong>92%</strong>
+                </div>
+                <div class="skill-item">
+                  <span class="skill-name">Agent 构建</span>
+                  <div class="skill-track"><div class="skill-bar" data-width="88%"></div></div>
+                  <strong>88%</strong>
+                </div>
+                <div class="skill-item">
+                  <span class="skill-name">RAG 设计</span>
+                  <div class="skill-track"><div class="skill-bar" data-width="81%"></div></div>
+                  <strong>81%</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="skill-group">
+              <div class="skill-head">
+                <h3>工程 / 自动化</h3>
+                <span>快速出原型，也能补完整细节</span>
+              </div>
+              <div class="skill-items">
+                <div class="skill-item">
+                  <span class="skill-name">Python</span>
+                  <div class="skill-track"><div class="skill-bar" data-width="90%"></div></div>
+                  <strong>90%</strong>
+                </div>
+                <div class="skill-item">
+                  <span class="skill-name">JavaScript</span>
+                  <div class="skill-track"><div class="skill-bar" data-width="78%"></div></div>
+                  <strong>78%</strong>
+                </div>
+                <div class="skill-item">
+                  <span class="skill-name">自动化流程</span>
+                  <div class="skill-track"><div class="skill-bar" data-width="86%"></div></div>
+                  <strong>86%</strong>
+                </div>
+              </div>
+            </section>
+
+            <section class="skill-group">
+              <div class="skill-head">
+                <h3>数据 / 产品</h3>
+                <span>既关心口径，也关心体验</span>
+              </div>
+              <div class="skill-items">
+                <div class="skill-item">
+                  <span class="skill-name">数据治理</span>
+                  <div class="skill-track"><div class="skill-bar" data-width="84%"></div></div>
+                  <strong>84%</strong>
+                </div>
+                <div class="skill-item">
+                  <span class="skill-name">SQL / 分析</span>
+                  <div class="skill-track"><div class="skill-bar" data-width="82%"></div></div>
+                  <strong>82%</strong>
+                </div>
+                <div class="skill-item">
+                  <span class="skill-name">产品设计</span>
+                  <div class="skill-track"><div class="skill-bar" data-width="85%"></div></div>
+                  <strong>85%</strong>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="timeline">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-kicker">Timeline</span>
+          <h2 class="section-title">这几年的主线，<br>是把能力逐步做成系统。</h2>
+          <p class="section-desc">从技术基础、数据分析，到大模型探索和业务化落地，这条路径不是线性升级，而是在每个阶段都增加了一个新的视角和判断方式。</p>
+        </div>
+        <div class="timeline-shell">
+          <article class="timeline-item reveal">
+            <div class="timeline-date">2024 — 至今</div>
+            <div class="timeline-body">
+              <h3>AI 应用产品化落地</h3>
+              <p>持续推进智能参数管理、核算问数、AgentFlow 等方向，让模型能力不止能展示，而是能够接到真实业务里，承担明确职责并可持续迭代。</p>
+            </div>
+          </article>
+          <article class="timeline-item reveal">
+            <div class="timeline-date">2022 — 2024</div>
+            <div class="timeline-body">
+              <h3>大模型探索与内部验证</h3>
+              <p>系统实践 LLM、RAG、Agent 等方案，在不同业务场景中完成验证闭环，建立从概念想法到工作原型的快速推进能力。</p>
+            </div>
+          </article>
+          <article class="timeline-item reveal">
+            <div class="timeline-date">2020 — 2022</div>
+            <div class="timeline-body">
+              <h3>数据分析与治理能力积累</h3>
+              <p>在金融数据、数据治理与业务分析相关工作中，逐渐形成对“数据如何服务决策”和“系统如何支持协作”的长期关注。</p>
+            </div>
+          </article>
+          <article class="timeline-item reveal">
+            <div class="timeline-date">2018 — 2020</div>
+            <div class="timeline-body">
+              <h3>工程基础与问题意识建立</h3>
+              <p>通过编程、数据库和项目实践打下技术基础，也在这个阶段逐步形成了从问题拆解、信息抽象到方案实现的工作习惯。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="contact-shell reveal">
+          <div class="contact-grid">
+            <div class="contact-copy">
+              <span class="section-kicker" style="color: rgba(247, 241, 230, 0.54);">Contact</span>
+              <h2>如果你也在做 AI 应用、产品设计或效率工具，欢迎联系。</h2>
+              <p>无论是一起推进项目、交流产品思路，还是探讨模型落地中的具体问题，我都愿意在真实场景里继续把事情做深。</p>
+              <div class="availability">当前可交流合作与项目讨论</div>
+              <div class="contact-cta">
+                <a class="btn btn-secondary" href="mailto:dongshenggu2016@gmail.com">发一封邮件给我</a>
+              </div>
+            </div>
+
+            <div class="contact-cards">
+              <a class="contact-card" href="mailto:dongshenggu2016@gmail.com">
+                <div class="contact-icon">✉</div>
+                <div class="contact-meta">
+                  <strong>Email</strong>
+                  <span>dongshenggu2016@gmail.com</span>
+                </div>
+                <div class="contact-arrow">↗</div>
+              </a>
+
+              <a class="contact-card" href="https://github.com/dongshenggu" target="_blank" rel="noreferrer">
+                <div class="contact-icon">GH</div>
+                <div class="contact-meta">
+                  <strong>GitHub</strong>
+                  <span>github.com/dongshenggu</span>
+                </div>
+                <div class="contact-arrow">↗</div>
+              </a>
+
+              <a class="contact-card" href="https://linkedin.com/in/your-linkedin" target="_blank" rel="noreferrer">
+                <div class="contact-icon">in</div>
+                <div class="contact-meta">
+                  <strong>LinkedIn</strong>
+                  <span>linkedin.com/in/your-linkedin</span>
+                </div>
+                <div class="contact-arrow">↗</div>
+              </a>
+
+              <div class="contact-card">
+                <div class="contact-icon">微</div>
+                <div class="contact-meta">
+                  <strong>WeChat</strong>
+                  <span>your_wechat_id</span>
+                </div>
+                <div class="contact-arrow">·</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">© 2026 顾东升 · 关注真实问题、可运行系统与长期价值。</div>
+  </footer>
+</div>
+
+<script>
+const siteNav = document.getElementById("siteNav");
+const navToggle = document.getElementById("navToggle");
+const navLinks = document.getElementById("navLinks");
+
+window.addEventListener("scroll", () => {
+  siteNav.classList.toggle("scrolled", window.scrollY > 8);
+});
+
+navToggle.addEventListener("click", () => {
+  const expanded = navToggle.getAttribute("aria-expanded") === "true";
+  navToggle.setAttribute("aria-expanded", String(!expanded));
+  navLinks.classList.toggle("is-open");
+});
+
+navLinks.querySelectorAll("a").forEach((link) => {
+  link.addEventListener("click", () => {
+    navLinks.classList.remove("is-open");
+    navToggle.setAttribute("aria-expanded", "false");
+  });
+});
+
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("is-visible");
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.14 });
+
+document.querySelectorAll(".reveal").forEach((node) => revealObserver.observe(node));
+
+const skillObserver = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (!entry.isIntersecting) return;
+    entry.target.querySelectorAll(".skill-bar").forEach((bar) => {
+      bar.style.width = bar.dataset.width;
+    });
+    skillObserver.unobserve(entry.target);
+  });
+}, { threshold: 0.25 });
+
+document.querySelectorAll(".skills-board").forEach((node) => skillObserver.observe(node));
+</script>
+</body>
+</html>
